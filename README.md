@@ -1,13 +1,7 @@
-<h2>Wordpress Laravel Eloquent Models</h2>
+# CloakWP Eloquent
 
-<p align="center">
-<img src="http://drewjbartlett.com/images/github/logo-laravel.svg">
-<img src="http://drewjbartlett.com/images/github/wordpress-logo.png">
-</p>
-
-A library that converts converts wordpress tables into [Laravel Eloquent Models](https://laravel.com/docs/5.3/eloquent). This is helpful for dropping into any wordpress project where maybe you'd rather use the awesome features of Laravel's Eloquent Models. Or maybe you're writing an API with something like [Slim](https://www.slimframework.com/) or better yet [Lumen](https://lumen.laravel.com/) don't want to increase your load time by loading the entire WP core. This is a great boiler plate based off [Eloquent](https://laravel.com/docs/5.3/eloquent) by Laravel to get you going.
-
-** This is documentation for additional functionality on top of Eloquent. For documentation on all of Eloquent's features you visit the [documentation](https://laravel.com/docs/5.3/eloquent).
+Use Laravel Eloquent models to query WordPress content, terms and users.
+The development branch supports PHP 8.2 or newer and Illuminate 11.7 through 12.
 
 ## Overview
  - [Installation](#installation)
@@ -24,14 +18,19 @@ A library that converts converts wordpress tables into [Laravel Eloquent Models]
 
 ### Installation
 
-    composer require drewjbartlett/wordpress-eloquent
+    composer require cloakwp/eloquent
 
 ### Setup
+
+On multisite, call the same setup after each WordPress `switch_blog` event,
+including restoration. Read the new prefix inside the callback. Finish any
+open transaction first and build a fresh query after the switch.
+
 
 ```php
 require_once('vendor/autoload.php');
 
-\WPEloquent\Core\Laravel::connect([
+\CloakWP\Eloquent\Core\Laravel::connect([
     'global' => true,
 
     'config' => [
@@ -45,7 +44,7 @@ require_once('vendor/autoload.php');
         ],
 
         // your wpdb prefix
-        'prefix' => 'wp_',
+        'prefix' => $GLOBALS['wpdb']->prefix,
     ],
 
     // enable events
@@ -63,7 +62,7 @@ If you wanted to enable this on your entire WP install you could create a file w
 
 ```php
 
-use \WPEloquent\Model\Post;
+use \CloakWP\Eloquent\Model\Post;
 
 // getting a post
 $post = Post::find(1);
@@ -104,7 +103,7 @@ Post::type('page')->get();
 
 ```php
 
-use \WPEloquent\Model\Comment;
+use \CloakWP\Eloquent\Model\Comment;
 
 // getting a comment
 $comment = Comment::find(12345);
@@ -128,7 +127,7 @@ $post->terms()->where('taxonomy', 'country');
 
 ```php
 
-use \WPEloquent\Model\User;
+use \CloakWP\Eloquent\Model\User;
 
 // getting a comment
 $user = User::find(123);
@@ -174,7 +173,7 @@ $post = Post::find(123)->deleteMeta('some_term_meta');
 In wordpress you can use `get_option`. Alternatively, if you don't want to load the wordpress core you can use helper function `getValue`.
 
 ```php
-use \WPEloquent\Model\Post;
+use \CloakWP\Eloquent\Model\Post;
 
 $siteurl = Option::getValue('siteurl');
 ```
@@ -182,7 +181,7 @@ $siteurl = Option::getValue('siteurl');
 Or of course, the long form:
 
 ```php
-use \WPEloquent\Model\Options;
+use \CloakWP\Eloquent\Model\Option;
 
 $siteurl = Option::where('option_name', 'siteurl')->value('option_value');
 ```
@@ -191,9 +190,9 @@ $siteurl = Option::where('option_name', 'siteurl')->value('option_value');
 ### Links
 
 ```php
-use \WPEloquent\Model\Link;
+use \CloakWP\Eloquent\Model\Links;
 
-$siteurl = Link::find(1);
+$siteurl = Links::find(1);
 ```
 
 ### Extending your own models
@@ -203,7 +202,7 @@ If you want to add your own functionality to a model, for instance a `User` you 
 ```php
 namespace App\Model;
 
-class User extends \WPEloquent\Model\User {
+class User extends \CloakWP\Eloquent\Model\User {
 
     public function orders() {
         return $this->hasMany('\App\Model\User\Orders');
@@ -225,7 +224,7 @@ Another example would be for custom taxonomies on a post, say `country`
 ```php
 namespace App\Model;
 
-class Post extends \WPEloquent\Model\Post {
+class Post extends \CloakWP\Eloquent\Model\Post {
 
     public function countries() {
         return $this->terms()->where('taxonomy', 'country');
@@ -241,7 +240,7 @@ Post::with(['categories', 'countries'])->find(1);
 Sometimes it's helpful to see the query logs for debugging. You can enable the logs by passing `log` is set to `true` (see [setup](#setup)) on the `Laravel::connect` method. Logs are retrieved by running.
 
 ```php
-use \WPEloquent\Core\Laravel;
+use \CloakWP\Eloquent\Core\Laravel;
 
 print_r(Laravel::queryLog());
 
