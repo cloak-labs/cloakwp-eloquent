@@ -26,10 +26,9 @@
   ],
   "minimum-stability": "stable",
   "require": {
-    "php": ">=8.0",
-    "illuminate/database": ">=11.7.0",
-    "illuminate/events": ">=11.7.0",
-    "laravel/serializable-closure": "^1.3"
+    "php": ">=8.2",
+    "illuminate/database": "^11.7 || ^12.0",
+    "illuminate/events": "^11.7 || ^12.0"
   },
   "autoload": {
     "psr-4": {
